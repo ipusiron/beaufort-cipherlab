@@ -99,6 +99,7 @@
     syncedCipher: ['暗号文を同期', 'Ciphertext copied across.'],
     pause: ['一時停止 ⏸', 'Pause ⏸'], play: ['▶ アニメーション', '▶ Animate'],
     copied: ['コピーしました', 'Copied.'],
+    nothingToCopy: ['コピーする結果がありません。', 'There is no result to copy.'],
     copyFailed: ['コピーできません。結果欄を選択して手動でコピーしてください', 'Copy failed. Select the result and copy it manually.'],
     encrypted: ['暗号化完了 ({seconds}秒)', 'Encryption complete ({seconds} s).'],
     decrypted: ['復号完了 ({seconds}秒)', 'Decryption complete ({seconds} s).'],

@@ -2,6 +2,7 @@
 (function (global) {
   // トースト要素を取得
   const el = () => document.getElementById('toast');
+  let hideTimer;
 
   // トースト通知を表示
   // @param {string} msg - 表示するメッセージ
@@ -11,7 +12,8 @@
     if (!t) return;
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
       t.classList.remove('show');
     }, ms);
   }
