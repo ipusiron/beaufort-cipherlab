@@ -136,7 +136,7 @@
 
   // コピーボタン
   kg.copyBtn.addEventListener('click', async () => {
-    await copyText(kg.expanded.value || '');
+    await copyText(kg.expanded);
   });
 
   // クリアボタン
@@ -395,7 +395,7 @@
 
   // コピーボタン
   enc.copyBtn.addEventListener('click', async () => {
-    await copyText(enc.out.value || '');
+    await copyText(enc.out);
   });
 
   // クリアボタン
@@ -530,7 +530,7 @@
 
   // コピーボタン
   dec.copyBtn.addEventListener('click', async () => {
-    await copyText(dec.out.value || '');
+    await copyText(dec.out);
   });
 
   // クリアボタン
@@ -560,29 +560,37 @@
     renderComparison();
   }
 
+  // Ctrl+Enter のあとでフォーカスが外れた際の change で結果を消さない。
   for (const [prefix, inputs] of [
     ['enc', [enc.plain, enc.key, enc.nonAlpha, enc.upper, enc.skipNonAlpha]],
     ['dec', [dec.cipher, dec.key, dec.nonAlpha, dec.upper, dec.skipNonAlpha]]
   ]) for (const input of inputs) {
     input.addEventListener('input', () => invalidate(prefix));
-    input.addEventListener('change', () => invalidate(prefix));
   }
   for (const input of [kg.keyword, kg.plain, kg.repeat, kg.skipNonAlpha, kg.upper, kg.nonAlpha]) {
     input.addEventListener('input', () => { kg.expanded.value = ''; kg.table.textContent = ''; updatePreview('kg'); });
-    input.addEventListener('change', () => { kg.expanded.value = ''; kg.table.textContent = ''; updatePreview('kg'); });
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { encStop(); decStop(); }
   });
   window.addEventListener('pagehide', () => { encStop(); decStop(); });
 
-  async function copyText(value) {
+  let copyVersion = 0;
+  async function copyText(field) {
+    const version = ++copyVersion;
+    const value = field.value;
+    if (!value) {
+      Toast.show(t('nothingToCopy'));
+      return;
+    }
+    let message;
     try {
       await navigator.clipboard.writeText(value);
-      Toast.show(t('copied'));
+      message = 'copied';
     } catch {
-      Toast.show(t('copyFailed'));
+      message = 'copyFailed';
     }
+    if (version === copyVersion && field.value === value) Toast.show(t(message));
   }
 
   // Build learning controls without parsing HTML or interpolating user text.

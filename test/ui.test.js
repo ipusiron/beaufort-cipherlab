@@ -41,3 +41,38 @@ test('app user-facing Japanese is centralized in messages', () => {
   const app = read('js/app.js').replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(app, /[ぁ-んァ-ヶ一-龯]/u);
 });
+
+test('empty results preserve the clipboard; only the latest matching result reports status', async () => {
+  const app = read('js/app.js');
+  const part = app.slice(app.indexOf('let copyVersion'), app.indexOf('// Build learning controls'));
+  const calls = [], messages = [];
+  const ctx = {
+    navigator: { clipboard: { writeText: text => new Promise(resolve => calls.push({text, resolve})) } },
+    Toast: { show: message => messages.push(message) },
+    t: key => key,
+  };
+  vm.runInNewContext(part, ctx);
+  const field = { value: '' };
+  await ctx.copyText(field);
+  assert.equal(calls.length, 0);
+  assert.deepEqual(messages, ['nothingToCopy']);
+  field.value = 'DEMO';
+  const old = ctx.copyText(field);
+  const current = ctx.copyText(field);
+  calls[1].resolve();
+  await current;
+  calls[0].resolve();
+  await old;
+  assert.deepEqual(messages, ['nothingToCopy', 'copied']);
+  const pending = ctx.copyText(field);
+  field.value = '';
+  calls[2].resolve();
+  await pending;
+  assert.equal(messages.length, 2);
+});
+
+test('blur after Ctrl+Enter does not invalidate a freshly generated result', () => {
+  const app = read('js/app.js');
+  assert.match(app, /'input', \(\) => invalidate\(prefix\)/);
+  assert.doesNotMatch(app, /'change', \(\) => invalidate\(prefix\)/);
+});
